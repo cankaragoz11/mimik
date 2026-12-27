@@ -78,6 +78,27 @@
   color-scheme: dark;
 }
 
+/* High contrast: pure black and white, real borders, the accent marks everything that is on. */
+:root[data-theme='contrast'] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #1c1c1c;
+  --ink: #ffffff;
+  --ink-2: #ffffff;
+  --ink-3: #e6e6e6;
+  --line: #a6a6a6;
+  --line-strong: #ffffff;
+  --accent-line: #c6f135;
+  --accent-soft: rgb(198 241 53 / 0.22);
+  --danger: #ff8080;
+  --danger-ink: #000000;
+  --danger-soft: rgb(255 128 128 / 0.18);
+  --stage: #000000;
+  --shadow: 0 0 0 1px #a6a6a6;
+  --scrim: rgb(0 0 0 / 0.85);
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -578,6 +599,11 @@ kbd {
   box-shadow: var(--shadow);
 }
 
+:root[data-theme='contrast'] .segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
 .switch {
   position: relative;
   width: 48px;
@@ -604,6 +630,15 @@ kbd {
 
 .switch[aria-checked='true'] {
   background: var(--accent-line);
+}
+
+:root[data-theme='contrast'] .switch[aria-checked='false'] {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+:root[data-theme='contrast'] .switch[aria-checked='false']::after {
+  background: var(--ink);
 }
 
 .switch[aria-checked='true']::after {

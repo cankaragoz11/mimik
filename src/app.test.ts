@@ -60,6 +60,11 @@ describe('actions', () => {
 });
 
 describe('settings', () => {
+  it('keeps the contrast theme and power saving, and drops unknown values', () => {
+    expect(loadSettings(JSON.stringify({ theme: 'contrast', lowPower: true }))).toMatchObject({ theme: 'contrast', lowPower: true });
+    expect(loadSettings(JSON.stringify({ theme: 'neon', lowPower: 'yes' }))).toMatchObject({ theme: 'system', lowPower: false });
+  });
+
   it('falls back to defaults for missing or corrupt data', () => {
     const d = defaultSettings();
     expect(loadSettings(null)).toEqual(d);

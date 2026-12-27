@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Start with Windows** (Settings > Startup): Mimik opens after sign-in and, if you want, turns control on by itself after a 10 second countdown, so a person who cannot use their hands does not need someone to start it every day. It waits for cameras that are slow to appear, any press cancels it, and switching it off in Task Manager is respected.
 - The camera view now says what to fix when tracking is about to suffer: the room is dark, there is a window or lamp behind you, or you sit too far from or too close to the camera. The check runs on the device like everything else.
 
 ## 1.4.0 (2026-12-23)

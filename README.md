@@ -99,6 +99,7 @@ flowchart LR
 - **Bekleyerek tıklama** (dwell), mimik yapamayanlar için
 - Ekranın her yerinde **imleç halkası**: tık dolarken dolar, tetiklenince parlar, duraklatma, kaydırma ve sürükleme durumunu gösterir
 - **Kompakt mod**: kontrol başlayınca Mimik köşeye küçülür, her zaman üstte kalır
+- **Windows ile birlikte açılma**: oturum açılınca Mimik kendiliğinden açılır, 10 saniyelik geri sayımla kontrol başlar; her sabah birinin başlatması gerekmez
 - **Konuşma panosu**: hazır ve kişisel cümleler, Türkçe/İngilizce ses, büyük yazı modu, alarm sesli acil yardım
 - **Antrenman**: giderek küçülen hedeflerle ortalama süre ve isabet ölçümü
 - Türkçe ve İngilizce arayüz, açık/koyu tema, az gören okurlar için tasarlanmış **Atkinson Hyperlegible** yazı tipi

@@ -99,6 +99,7 @@ flowchart LR
 - **Dwell clicking** for people who cannot make expressions
 - A **pointer ring** anywhere on screen: fills while a click charges, flashes when it fires, shows pause, scroll and drag
 - **Compact mode**: when control starts, Mimik shrinks into an always-on-top corner panel
+- **Start with Windows**: Mimik opens after sign-in and turns control on after a 10 second countdown, so nobody has to start it every morning
 - **Speech board**: built-in and personal phrases, Turkish/English voices, large-text mode, emergency help with an alarm
 - **Practice**: shrinking targets that measure average time and accuracy
 - Turkish and English UI, light/dark theme, and **Atkinson Hyperlegible**, a typeface designed for low-vision readers

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { controller } from '../../engine/controller';
+import { STARTUP_COUNTDOWN_S } from '../../engine/startup';
 import { useT } from '../../i18n';
 import { backupFileName, makeBackup, readBackup } from '../../state/backup';
 import { gazeData } from '../../state/gazeData';
 import { useRuntime } from '../../state/runtime';
+import { native } from '../../native/bridge';
 import { snapshot, useSettings } from '../../state/settings';
 import { Segmented, Slider, Switch } from '../kit';
 
@@ -39,7 +41,24 @@ export function SettingsView() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [gazeCleared, setGazeCleared] = useState(false);
   const [backupNote, setBackupNote] = useState<string | null>(null);
+  const [autostart, setAutostart] = useState(false);
+  const [autostartError, setAutostartError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Windows holds the truth: it can also be switched off in Task Manager.
+  useEffect(() => {
+    void native.autostart().then(setAutostart);
+  }, []);
+
+  const changeAutostart = async (on: boolean) => {
+    setAutostartError(false);
+    try {
+      await native.setAutostart(on);
+      setAutostart(on);
+    } catch {
+      setAutostartError(true);
+    }
+  };
 
   const saveBackup = () => {
     const text = makeBackup(snapshot(useSettings.getState()), gazeData.all(), VERSION);
@@ -181,6 +200,29 @@ export function SettingsView() {
             checked={s.autoCompact}
             onChange={(v) => s.set({ autoCompact: v })}
           />
+        </div>
+
+        <div className="panel">
+          <div className="panel-title">{t('settings.startup')}</div>
+          <ToggleRow
+            label={t('settings.autostart')}
+            hint={t('settings.autostart.hint')}
+            checked={autostart}
+            onChange={(v) => void changeAutostart(v)}
+          />
+          {autostartError && (
+            <span className="field-hint" role="alert">
+              {t('settings.autostart.error')}
+            </span>
+          )}
+          {autostart && (
+            <ToggleRow
+              label={t('settings.autoControl')}
+              hint={t('settings.autoControl.hint', { n: STARTUP_COUNTDOWN_S })}
+              checked={s.autoControl}
+              onChange={(v) => s.set({ autoControl: v })}
+            />
+          )}
         </div>
 
         <div className="panel">

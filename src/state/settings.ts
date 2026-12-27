@@ -41,6 +41,8 @@ export interface Settings {
   dwellMs: number;
   overlayRing: boolean;
   autoCompact: boolean;
+  /** Opened by Windows at sign-in: turn control on without anyone pressing Start. */
+  autoControl: boolean;
   /** false = draw only the face mesh (privacy while screen sharing). */
   showVideo: boolean;
   /** null = use the built-in phrases for the current language. */
@@ -90,6 +92,7 @@ export function defaultSettings(): Settings {
     dwellMs: 1000,
     overlayRing: true,
     autoCompact: true,
+    autoControl: true,
     showVideo: true,
     phrases: null,
     voiceURI: null,
@@ -181,6 +184,7 @@ export function loadSettings(raw: string | null): Settings {
     dwellMs: isNum(s.dwellMs) ? Math.min(Math.max(s.dwellMs, 500), 3000) : d.dwellMs,
     overlayRing: s.overlayRing !== false,
     autoCompact: s.autoCompact !== false,
+    autoControl: s.autoControl !== false,
     showVideo: s.showVideo !== false,
     phrases,
     voiceURI: typeof s.voiceURI === 'string' ? s.voiceURI : null,

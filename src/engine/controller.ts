@@ -12,6 +12,7 @@ import { EyePatchSampler } from './eyePatch';
 import { BLINK_LIMIT, blinkLevel, gazeFeatures, predictGaze } from './gaze';
 import { GazeTracker } from './gazeTracker';
 import { headPose, recenter } from './headPose';
+import { startAfterSignIn } from './startup';
 import { PointerController, scrollVelocity, type PointerSettings } from './pointer';
 import type { ActionId, GestureValues, Vec2 } from './types';
 import { Vision, type CameraError, type VisionFrame } from './vision';
@@ -145,7 +146,22 @@ class Controller {
     }
     setRuntime({ hotkey: await native.hotkey() });
     window.setInterval(() => this.checkStall(), 1000);
-    if (useSettings.getState().onboarded) void this.startCamera();
+    const s = useSettings.getState();
+    if (!s.onboarded) return;
+    if (s.autoControl && (await native.startedByWindows())) void this.startUnattended();
+    else void this.startCamera();
+  }
+
+  /** Opened by Windows at sign-in: turn control on without anyone pressing Start. */
+  private startUnattended(): Promise<boolean> {
+    // Any start or cancel by the user moves the token on.
+    const token = this.countdownToken;
+    return startAfterSignIn({
+      camera: () => this.startCamera(),
+      cancelled: () => token !== this.countdownToken || useRuntime.getState().control !== 'off',
+      start: (seconds) => void this.startControl(seconds),
+      sleep: (ms) => new Promise((r) => window.setTimeout(r, ms)),
+    });
   }
 
   /**
@@ -204,7 +220,7 @@ class Controller {
     });
   }
 
-  async startControl(countdown = true): Promise<void> {
+  async startControl(countdown: boolean | number = true): Promise<void> {
     const rt = useRuntime.getState();
     if (rt.control !== 'off' || rt.busy || rt.countdown !== null) return;
     // Marks this start attempt; a cancel during camera start-up or countdown invalidates it.
@@ -216,7 +232,7 @@ class Controller {
     if (countdown) {
       // Give the user a moment to settle before the cursor becomes theirs.
       const token = attempt;
-      for (let left = COUNTDOWN_S; left > 0; left--) {
+      for (let left = countdown === true ? COUNTDOWN_S : countdown; left > 0; left--) {
         setRuntime({ countdown: left });
         await new Promise((r) => window.setTimeout(r, 1000));
         if (token !== this.countdownToken) return; // cancelled

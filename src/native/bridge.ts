@@ -66,6 +66,9 @@ export const native = {
     if (!isTauri) return 'Ctrl+Alt+M';
     return (await call<string | null>('hotkey_label').catch(() => null)) ?? null;
   },
+  autostart: async () => (await call<boolean>('autostart_enabled').catch(() => false)) ?? false,
+  setAutostart: (enabled: boolean) => call<void>('autostart_set', { enabled }),
+  startedByWindows: async () => (await call<boolean>('started_by_windows').catch(() => false)) ?? false,
   hud(payload: unknown): void {
     if (isTauri) emitTo('overlay', 'mimik://hud', payload).catch(() => {});
   },

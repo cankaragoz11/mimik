@@ -1,3 +1,4 @@
+mod autostart;
 mod input;
 mod keys;
 mod verify;
@@ -417,6 +418,9 @@ pub fn run() {
             bring_to_front,
             hotkey_label,
             set_fullscreen,
+            autostart::autostart_enabled,
+            autostart::autostart_set,
+            autostart::started_by_windows,
         ])
         .run(context)
         .expect("error while running Mimik");

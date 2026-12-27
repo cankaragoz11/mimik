@@ -21,6 +21,19 @@ export function classifyCameraError(e: unknown): CameraError {
   return 'unknown';
 }
 
+/** Frames per second Mimik looks at while saving power. Holds and dwell are timed in ms, so they stay the same. */
+export const LOW_POWER_FPS = 15;
+
+/**
+ * Picks the camera frames to process. Returns when the next one is due, or null to skip this frame.
+ * Counting on from the due time (not from the last frame) keeps the average right for any camera speed:
+ * a camera that gives 20 frames a second still ends up near 15, not at 10.
+ */
+export function takeFrame(dueMs: number, nowMs: number, maxFps: number): number | null {
+  if (nowMs < dueMs - 8) return null; // frames arrive unevenly, 8 ms early is on time
+  return Math.max(dueMs + 1000 / maxFps, nowMs);
+}
+
 /**
  * Camera + MediaPipe Face Landmarker, entirely on-device. Frames are pulled
  * with requestVideoFrameCallback, so detection runs exactly once per new
@@ -35,6 +48,9 @@ export class Vision {
   private lastTs = 0;
   private gpuFailures = 0;
   private frameHandle = 0;
+  private due = -Infinity;
+  /** Upper limit for processed frames per second. */
+  maxFps = Infinity;
   delegate: 'GPU' | 'CPU' | null = null;
   onFrame: ((f: VisionFrame) => void) | null = null;
   onLost: (() => void) | null = null;
@@ -173,9 +189,11 @@ export class Vision {
     if (!this.running) return;
     const lm = this.landmarker;
     const v = this.video;
-    if (lm && v.readyState >= 2 && v.videoWidth > 0) {
+    const t = performance.now();
+    const next = takeFrame(this.due, t, this.maxFps);
+    if (lm && v.readyState >= 2 && v.videoWidth > 0 && next !== null) {
+      this.due = next;
       // MediaPipe requires strictly increasing timestamps.
-      const t = performance.now();
       const ts = Math.max(Math.round(t), this.lastTs + 1);
       this.lastTs = ts;
       try {

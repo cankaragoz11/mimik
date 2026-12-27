@@ -15,7 +15,7 @@ import { headPose, recenter } from './headPose';
 import { startAfterSignIn } from './startup';
 import { PointerController, scrollVelocity, type PointerSettings } from './pointer';
 import type { ActionId, GestureValues, Vec2 } from './types';
-import { Vision, type CameraError, type VisionFrame } from './vision';
+import { LOW_POWER_FPS, Vision, type CameraError, type VisionFrame } from './vision';
 
 export interface Frame {
   t: number;
@@ -175,6 +175,11 @@ class Controller {
     return run;
   }
 
+  /** Takes over the "use less power" setting, also while the camera runs. */
+  applyPower(): void {
+    if (this.vision) this.vision.maxFps = useSettings.getState().lowPower ? LOW_POWER_FPS : Infinity;
+  }
+
   private cameraQueue: Promise<boolean> = Promise.resolve(true);
 
   private async doStartCamera(deviceId?: string | null): Promise<boolean> {
@@ -191,6 +196,7 @@ class Controller {
       };
     }
     const id = deviceId === undefined ? useSettings.getState().cameraId : deviceId;
+    this.applyPower();
     setRuntime({ camera: 'loading', cameraError: null });
     try {
       await this.vision.start(id);

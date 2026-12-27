@@ -248,6 +248,15 @@ export function SettingsView() {
             checked={s.showVideo}
             onChange={(v) => s.set({ showVideo: v })}
           />
+          <ToggleRow
+            label={t('settings.lowPower')}
+            hint={t('settings.lowPower.hint')}
+            checked={s.lowPower}
+            onChange={(v) => {
+              s.set({ lowPower: v });
+              controller.applyPower();
+            }}
+          />
           <div className="setting">
             <span className="field-label">{t('settings.privacy')}</span>
             <p className="field-hint">{t('settings.privacy.body')}</p>
@@ -278,6 +287,7 @@ export function SettingsView() {
                 { value: 'system', label: t('settings.theme.system') },
                 { value: 'light', label: t('settings.theme.light') },
                 { value: 'dark', label: t('settings.theme.dark') },
+                { value: 'contrast', label: t('settings.theme.contrast') },
               ]}
             />
           </div>

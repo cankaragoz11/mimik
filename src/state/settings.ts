@@ -6,7 +6,8 @@ import type { ActionId, Bindings, GestureProfiles, HeadCalibration, PointerMode,
 import { ACTION_IDS, GESTURE_IDS } from '../engine/types';
 
 export type Lang = 'tr' | 'en';
-export type Theme = 'system' | 'light' | 'dark';
+export type Theme = 'system' | 'light' | 'dark' | 'contrast';
+const THEMES: readonly unknown[] = ['system', 'light', 'dark', 'contrast'] satisfies Theme[];
 
 export interface Phrase {
   id: string;
@@ -45,6 +46,8 @@ export interface Settings {
   autoControl: boolean;
   /** false = draw only the face mesh (privacy while screen sharing). */
   showVideo: boolean;
+  /** Look at half of the camera frames: less work for slow PCs and laptops on battery. */
+  lowPower: boolean;
   /** null = use the built-in phrases for the current language. */
   phrases: Phrase[] | null;
   voiceURI: string | null;
@@ -94,6 +97,7 @@ export function defaultSettings(): Settings {
     autoCompact: true,
     autoControl: true,
     showVideo: true,
+    lowPower: false,
     phrases: null,
     voiceURI: null,
     practiceBestMs: null,
@@ -159,7 +163,7 @@ export function loadSettings(raw: string | null): Settings {
     : null;
   return {
     lang: s.lang === 'tr' || s.lang === 'en' ? s.lang : d.lang,
-    theme: s.theme === 'light' || s.theme === 'dark' || s.theme === 'system' ? s.theme : d.theme,
+    theme: THEMES.includes(s.theme) ? (s.theme as Theme) : d.theme,
     onboarded: s.onboarded === true,
     cameraId: typeof s.cameraId === 'string' ? s.cameraId : null,
     calibrated: s.calibrated === true && validCalibration(s.calibration),
@@ -186,6 +190,7 @@ export function loadSettings(raw: string | null): Settings {
     autoCompact: s.autoCompact !== false,
     autoControl: s.autoControl !== false,
     showVideo: s.showVideo !== false,
+    lowPower: s.lowPower === true,
     phrases,
     voiceURI: typeof s.voiceURI === 'string' ? s.voiceURI : null,
     practiceBestMs: isNum(s.practiceBestMs) && s.practiceBestMs > 0 ? s.practiceBestMs : null,

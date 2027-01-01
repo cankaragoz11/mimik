@@ -20,7 +20,7 @@
     "verify:bundle": "node scripts/e2e/verify-bundle.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/atkinson-hyperlegible-mono": "5.3.1",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "6.0.0",
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
     "@mediapipe/tasks-vision": "0.10.35",
     "@phosphor-icons/react": "2.1.10",
